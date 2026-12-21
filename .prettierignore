@@ -1,0 +1,8 @@
+node_modules
+.expo
+dist
+package-lock.json
+supabase/functions/**/deno.lock
+supabase/config.jsonc
+assets/images/
+supabase/templates/

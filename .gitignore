@@ -36,8 +36,20 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-example
 
 # generated native folders
 /ios
 /android
+
+# local secrets
+.env
+supabase/.temp/
+supabase/functions/.env
+.env.deploy
+
+# Personal recording notes (not part of the submission)
+DEMO_SCRIPT.md
+
+# static pages for email links (npm run web:build)
+dist-web/
+VIDEO_EDIT_PROMPT.md
