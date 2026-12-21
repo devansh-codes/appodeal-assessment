@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- The confirmation redirect carries session tokens in the URL fragment: never leak or index this page. -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4F46E5" />
+    <title>Email confirmed · AI Task Manager</title>
+    <link rel="icon" href="/logo.png" />
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --success: #059669;
+        --success-bg: #ecfdf5;
+        --warning: #b45309;
+        --warning-bg: #fffbeb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0d12;
+          --surface: #151821;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #262b36;
+          --success: #34d399;
+          --success-bg: #052e22;
+          --warning: #fbbf24;
+          --warning-bg: #2b1d05;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .status {
+        width: 64px;
+        height: 64px;
+        margin: 28px auto 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--success-bg);
+        color: var(--success);
+      }
+      .status svg {
+        width: 32px;
+        height: 32px;
+      }
+      /* SVG elements ignore the hidden property, so switch icons with the state instead. */
+      [data-state="success"] [data-icon="error"],
+      [data-state="error"] [data-icon="success"] {
+        display: none;
+      }
+      [data-state="error"] .status {
+        background: var(--warning-bg);
+        color: var(--warning);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .next {
+        margin-top: 24px;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 15px;
+        text-align: left;
+      }
+      .next strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .fine {
+        margin-top: 20px;
+        font-size: 13px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main data-state="success" aria-live="polite">
+      <div class="brand"><img src="/logo.png" alt="" />AI Task Manager</div>
+
+      <div class="status" aria-hidden="true">
+        <svg
+          data-icon="success"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        <svg
+          data-icon="error"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 8v5M12 16.5v.5" />
+          <circle cx="12" cy="12" r="9.5" />
+        </svg>
+      </div>
+
+      <h1 id="title">Email confirmed</h1>
+      <p id="message">Your account is ready to use.</p>
+
+      <div class="next">
+        <strong id="next-title">What's next</strong>
+        <span id="next-body">Go back to the AI Task Manager app and sign in with your email and password.</span>
+      </div>
+
+      <p class="fine">You can close this tab.</p>
+    </main>
+
+    <script>
+      (function () {
+        // Supabase redirects here after verifying the email. Results arrive in the
+        // fragment (#access_token=…) or, for errors, the fragment or query string.
+        var params = new URLSearchParams(location.hash.slice(1));
+        new URLSearchParams(location.search).forEach(function (v, k) {
+          if (!params.has(k)) params.set(k, v);
+        });
+
+        // Drop the tokens from the address bar and browser history straight away.
+        if (location.hash || location.search) history.replaceState(null, "", location.pathname);
+
+        // The verification step already confirmed the email. The session it issued
+        // to this browser isn't needed (the user signs in inside the app), so revoke it.
+        var accessToken = params.get("access_token");
+        var supabaseUrl = "%SUPABASE_URL%";
+        var publishableKey = "%SUPABASE_PUBLISHABLE_KEY%";
+        if (accessToken && supabaseUrl.indexOf("https://") === 0) {
+          fetch(supabaseUrl + "/auth/v1/logout?scope=local", {
+            method: "POST",
+            keepalive: true,
+            headers: { apikey: publishableKey, Authorization: "Bearer " + accessToken },
+          }).catch(function () {});
+        }
+
+        var errorCode = params.get("error_code") || params.get("error");
+        if (!errorCode) return;
+
+        var main = document.querySelector("main");
+        main.dataset.state = "error";
+        document.title = "Link expired · AI Task Manager";
+
+        var expired = errorCode === "otp_expired" || /expired|invalid/i.test(params.get("error_description") || "");
+        document.getElementById("title").textContent = expired
+          ? "This link has expired"
+          : "We couldn't confirm your email";
+        document.getElementById("message").textContent = expired
+          ? "Confirmation links work once and expire after a while."
+          : "Something went wrong with this link.";
+        document.getElementById("next-title").textContent = "What to do";
+        document.getElementById("next-body").textContent =
+          "If you already confirmed your email, just sign in to the app. Otherwise, open the app and tap \u201cResend confirmation email\u201d for a new link.";
+      })();
+    </script>
+  </body>
+</html>
