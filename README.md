@@ -19,8 +19,53 @@ Built with **Expo (React Native) + TypeScript**, **Supabase** (Auth, Postgres, R
 
 ---
 
+## Screenshots
+
+**Sign-up and sign-in**
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/01-confirmed.png" alt="Email confirmed" width="100%"><br><sub><b>Email confirmed.</b> The link confirms the account on a hosted page, with no fragile deep link.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/02-sign-in.png" alt="Back to sign in" width="100%"><br><sub><b>Back to sign in.</b> Returning to the app lands here with the email pre-filled (blurred for privacy).</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/03-empty.png" alt="First run" width="100%"><br><sub><b>First run.</b> The empty state points to adding a task by hand or with AI.</sub></td>
+  </tr>
+</table>
+
+**Tasks**
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/04-task-list.png" alt="Smart list" width="100%"><br><sub><b>Smart list.</b> Daily summary, Today and Upcoming sections, priority and deadline chips. The sparkle icon marks tasks created by AI.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/05-edit-task.png" alt="Edit" width="100%"><br><sub><b>Edit.</b> Title, description, priority, status and deadline, validated with the same rules as the database.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/06-complete-undo.png" alt="Complete and Undo" width="100%"><br><sub><b>Complete and Undo.</b> Instant (optimistic) update with an Undo toast; rolls back if the save fails.</sub></td>
+  </tr>
+</table>
+
+**AI extraction**
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/07-extracting.png" alt="Free text in" width="100%"><br><sub><b>Free text in.</b> The notes go to a Supabase Edge Function that calls Claude; the API key never reaches the phone.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/08-review.png" alt="Review before saving" width="100%"><br><sub><b>Review before saving.</b> Priorities and deadlines are inferred, and every date shows the phrase it came from.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/09-messy-notes.png" alt="Messy notes" width="100%"><br><sub><b>Messy notes.</b> Finished and cancelled items are skipped; “urgent” becomes High, “whenever” becomes Low with no date.</sub></td>
+  </tr>
+</table>
+
+**Reliability**
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/screenshots/10-no-tasks.png" alt="Nothing actionable" width="100%"><br><sub><b>Nothing actionable.</b> A clear result instead of an invented task.</sub></td>
+    <td width="33%" valign="top"><img src="docs/screenshots/11-offline.png" alt="Offline" width="100%"><br><sub><b>Offline.</b> A specific error with one-tap retry. Loading states, API errors and invalid AI responses are all handled.</sub></td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
+---
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
@@ -322,6 +367,7 @@ supabase/
     _shared/               # Contract (shared with the app), extraction core, LLM client
     extract-tasks/         # handler.ts (portable), index.ts (Deno entry), deno.json
   tests/db/                # Database tests (PGlite harness + Supabase stub)
+docs/screenshots/          # README screenshots
 web/                       # Hosted "Email confirmed" page (EAS Hosting)
 scripts/                   # eval-extraction.mts (prompt eval), smoke-test.mts (live E2E), build-web-pages.mjs
 ```
