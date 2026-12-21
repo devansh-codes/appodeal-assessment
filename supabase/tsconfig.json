@@ -1,0 +1,19 @@
+{
+  // Type-checks the Edge Function logic and all backend tests under Node/Jest.
+  // index.ts (Deno globals) is checked separately with `deno check`.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["jest", "node"]
+  },
+  "include": ["functions/**/*.ts", "tests/**/*.ts", "../scripts/**/*.mts"],
+  "exclude": ["functions/**/index.ts"]
+}
