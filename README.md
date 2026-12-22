@@ -4,7 +4,7 @@ A mobile task manager that turns messy notes into structured tasks with an LLM. 
 
 Built with **Expo (React Native) + TypeScript**, **Supabase** (Auth, Postgres, RLS, Edge Functions) and **Claude** (Anthropic), called only from the server.
 
-> 🎥 **Demo video:** _link_
+> 🎥 **Demo video:** [watch the 3-minute demo](docs/demo/ai-task-manager-demo.mp4) (1080p, no audio; captions on screen)
 
 ```
 "Tomorrow I need to review the marketing report, schedule a meeting with Peter,
@@ -368,6 +368,7 @@ supabase/
     extract-tasks/         # handler.ts (portable), index.ts (Deno entry), deno.json
   tests/db/                # Database tests (PGlite harness + Supabase stub)
 docs/screenshots/          # README screenshots
+docs/demo/                 # Demo video
 web/                       # Hosted "Email confirmed" page (EAS Hosting)
 scripts/                   # eval-extraction.mts (prompt eval), smoke-test.mts (live E2E), build-web-pages.mjs
 ```
