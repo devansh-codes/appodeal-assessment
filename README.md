@@ -158,7 +158,8 @@ The handler is written against web-standard `Request` / `Response` with injected
 ### 1. Install
 
 ```bash
-git clone <this repo> && cd ai-task-manager
+git clone https://github.com/devansh-codes/appodeal-assessment.git
+cd appodeal-assessment
 npm install
 ```
 
@@ -174,6 +175,11 @@ npx supabase db push --remote                              # applies supabase/mi
 npx supabase secrets set --env-file supabase/functions/.env # Anthropic key lives only on the server
 npx supabase functions deploy extract-tasks
 ```
+
+Then, in the Supabase dashboard under **Authentication**:
+
+- **URL Configuration:** set the Site URL to `aitaskmanager://auth/callback` and add these Redirect URLs: `https://ai-task-manager.expo.app/auth/confirmed/**`, `aitaskmanager://**`, `exp://**` and `http://localhost:8081/**`.
+- **Quickest way to try it:** under **Sign In / Providers → Email**, turn off **Confirm email**, so sign-up signs you straight in. Supabase's built-in email only delivers to members of the project's team (see the note below).
 
 Optional: `npx supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5-5` to switch models without a code change. The default is `claude-opus-5-5`.
 
@@ -198,7 +204,15 @@ Each has a committed `*.example` template. The app never holds a privileged key:
 ### 4. Run
 
 ```bash
-npm start          # scan the QR code with Expo Go
+npm start          # scan the QR code with Expo Go (phone and computer on the same Wi-Fi)
+npm start -- --tunnel   # if they aren't on the same network
+```
+
+### 5. Run the tests
+
+```bash
+npm test           # all 338 tests; needs no keys or Supabase project (the database tests run real Postgres in-process)
+npm run check      # lint, typecheck, then tests
 ```
 
 If **Confirm email** is enabled in Supabase Auth (the default), sign-up shows a "check your email" screen. The confirmation link doesn't try to open the app: sign-up sends `emailRedirectTo` pointing at a small hosted page, [`web/auth/confirmed/`](web/auth/confirmed/index.html) (served from `https://ai-task-manager.expo.app/auth/confirmed/`, override with `EXPO_PUBLIC_EMAIL_CONFIRMED_URL`). Supabase confirms the account, then the page shows **Email confirmed** (or a clear "this link has expired" state). It also strips the one-time tokens from the address bar and revokes that browser session, so the browser isn't left signed in. When the user switches back to the app, the check-email screen notices the return to the foreground ([`use-return-to-app.ts`](src/features/auth/use-return-to-app.ts)) and moves to sign-in with the email pre-filled. This works the same in Expo Go, on any network, with no deep links involved.
@@ -209,7 +223,7 @@ Password-reset links still open the app ([`auth-callback.ts`](src/features/auth/
 
 > **Email delivery:** Supabase's built-in email sender is for development. It only delivers to members of the project's team and is limited to a few emails an hour. For anyone else to receive confirmation or reset emails, configure custom SMTP (Authentication → SMTP Settings), or turn off **Confirm email** for a demo.
 
-For this to work, add these to **Authentication → URL Configuration → Redirect URLs**: `https://ai-task-manager.expo.app/auth/confirmed/**`, `aitaskmanager://**`, `exp://**` and `http://localhost:8081/**`, and set the Site URL to `aitaskmanager://auth/callback`. `supabase/config.jsonc` has the same values for local development. To change the hosted pages, edit `web/` and run `npm run web:deploy` (EAS Hosting).
+The redirect URLs from step 2 make these links work; `supabase/config.jsonc` has the same values for local development. To change the hosted pages, edit `web/` and run `npm run web:deploy` (EAS Hosting).
 
 ### Useful scripts
 
